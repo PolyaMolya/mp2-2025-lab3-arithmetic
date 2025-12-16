@@ -36,7 +36,11 @@ Postfix::Postfix(const std::string& input) : input(erase_spaces(input)) {
 }
 
 std::string Postfix:: get_postfix() const noexcept {
-    return postfix;
+    std::string visual_postfix = postfix;
+        for (char &c : visual_postfix) {
+            if (c == '~') c = '-';
+        }
+        return visual_postfix;
 }
 
 std::string Postfix::to_postfix(const std::string& infix) {
@@ -48,8 +52,8 @@ std::string Postfix::to_postfix(const std::string& infix) {
 
         if (isspace(ch)) continue;
 
-        if (isdigit(ch) || ch == '.') {
-            while (i < infix.size() && (isdigit(infix[i]) || infix[i] == '.')) {
+        if (isdigit(ch) || ch == '.' || isalpha(ch)) {
+            while (i < infix.size() && (isdigit(infix[i]) || infix[i] == '.' || isalpha(infix[i]))) {
                 postfix += infix[i++];
             }
             postfix += ' ';
@@ -70,7 +74,7 @@ std::string Postfix::to_postfix(const std::string& infix) {
         }
         else if (isoperator(ch)) {
             char c = ch;
-            if (c == '-' && (postfix.empty() || i > 0 && infix[i - 1] == '('))
+            if ((c == '-' && (postfix.empty() || i > 0 && (infix[i - 1] == '(' || isoperator(infix[i - 1])))))
                 c = '~';
             while (!ops.empty() && priority[ops.peek()] >= priority[c]) {
                 postfix += ops.peek();
@@ -101,7 +105,7 @@ std::string Postfix::to_postfix(const std::string& infix) {
     return postfix;
 }
 
-double Postfix::calculate() const {
+double Postfix::calculate() {
     Stack<double> stack(postfix.size());
 
     for (int i = 0; i < postfix.size(); i++) {
@@ -109,13 +113,26 @@ double Postfix::calculate() const {
 
         if (isspace(ch))
             continue;
-        if (isdigit(ch) || ch == '.') {
+        if (isdigit(ch) || ch == '.' || isalpha(ch)) {
             std::string number = "";
-            while (i < postfix.size() && (isdigit(postfix[i]) || postfix[i] == '.')) {
+            while (i < postfix.size() && (isdigit(postfix[i]) || postfix[i] == '.' || isalpha(postfix[i]))) {
                 number += postfix[i];
                 i++;
             }
-            stack.push(stod(number));
+            if(isdigit(number[0]) || number[0] == '.')
+                stack.push(stod(number));
+            else if (isalpha(number[0])) {
+                if (number.length() == 1) { 
+                    char var_name = number[0];
+                    if (variables.find(var_name) == variables.end()) {
+                        throw std::runtime_error("Variable '" + number + "' is not defined");
+                    }
+                    stack.push(variables[var_name]);
+                }
+                else {
+                    throw std::runtime_error("Only single-letter variables are allowed");
+                }
+            }
             --i;
         }
         else if (isoperator(ch)) {
@@ -180,7 +197,15 @@ size_t Postfix::factorial(int x) {
         x = x - 1;
     }
     return f;
-};
+}
+
+void Postfix::set_variable(char name, double value) {
+    variables[name] = value;
+}
+
+void Postfix::set_variables(const std::map<char, double>& vars) {
+    variables = vars;
+}
 
 std::map<char, int> Postfix::priority = {
     {'+', 1}, {'-', 1},

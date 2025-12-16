@@ -40,6 +40,7 @@ public:
 
     ~Stack() {
         delete[] data;
+        data = nullptr;
     }
 
     void push(const T& value) {
@@ -64,8 +65,11 @@ public:
     }
 
     size_t size() const { return top; }
+
     size_t capacity() const { return capacity_; }
+
     bool empty() const { return top == 0; }
+
     bool full() const { return top == capacity_; }
 
     Stack& operator=(const Stack& other) {
