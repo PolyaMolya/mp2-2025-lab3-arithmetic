@@ -1,9 +1,114 @@
-// объявление и реализация шаблонного стека
-// стек поддерживает операции: 
-// - вставка элемента, 
-// - извлечение элемента, 
-// - просмотр верхнего элемента (без удаления)
-// - проверка на пустоту, 
-// - получение количества элементов в стеке
-// - очистка стека
-// при вставке в полный стек должна перевыделяться память
+#ifndef __TSTACK_H__
+#define __TSTACK_H__
+
+#include <stdexcept>
+
+template <class T>
+class TStack {
+private:
+    T* data;        // РјР°СЃСЃРёРІ СЌР»РµРјРµРЅС‚РѕРІ
+    size_t capacity; // С‚РµРєСѓС‰Р°СЏ РІРјРµСЃС‚РёРјРѕСЃС‚СЊ
+    size_t topIndex; // РёРЅРґРµРєСЃ РІРµСЂС€РёРЅС‹ (РєРѕР»-РІРѕ СЌР»РµРјРµРЅС‚РѕРІ)
+
+    void resize(size_t newCapacity) {
+        T* newData = new T[newCapacity];
+
+        for (size_t i = 0; i < topIndex; i++) {
+            newData[i] = data[i];
+        }
+
+        delete[] data;
+        data = newData;
+        capacity = newCapacity;
+    }
+
+public:
+    // РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ
+    TStack(size_t initCapacity = 10)
+        : capacity(initCapacity), topIndex(0)
+    {
+        if (capacity == 0)
+            capacity = 10;
+
+        data = new T[capacity];
+    }
+
+    // РґРµСЃС‚СЂСѓРєС‚РѕСЂ
+    ~TStack() {
+        delete[] data;
+    }
+
+    // РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєРѕРїРёСЂРѕРІР°РЅРёСЏ
+    TStack(const TStack& other)
+        : capacity(other.capacity), topIndex(other.topIndex)
+    {
+        data = new T[capacity];
+        for (size_t i = 0; i < topIndex; i++) {
+            data[i] = other.data[i];
+        }
+    }
+
+    // РѕРїРµСЂР°С‚РѕСЂ РїСЂРёСЃРІР°РёРІР°РЅРёСЏ
+    TStack& operator=(const TStack& other) {
+        if (this != &other) {
+            delete[] data;
+
+            capacity = other.capacity;
+            topIndex = other.topIndex;
+
+            data = new T[capacity];
+            for (size_t i = 0; i < topIndex; i++) {
+                data[i] = other.data[i];
+            }
+        }
+        return *this;
+    }
+
+    // РІСЃС‚Р°РІРєР° СЌР»РµРјРµРЅС‚Р°
+    void push(const T& value) {
+        if (topIndex >= capacity) {
+            resize(capacity * 2); 
+        }
+        data[topIndex++] = value;
+    }
+
+    // РёР·РІР»РµС‡РµРЅРёРµ СЌР»РµРјРµРЅС‚Р°
+    void pop() {
+        if (empty()) {
+            throw std::underflow_error("Stack is empty");
+        }
+        --topIndex;
+    }
+
+    // РїСЂРѕСЃРјРѕС‚СЂ РІРµСЂС…РЅРµРіРѕ СЌР»РµРјРµРЅС‚Р°
+    T& top() {
+        if (empty()) {
+            throw std::underflow_error("Stack is empty");
+        }
+        return data[topIndex - 1];
+    }
+
+    const T& top() const {
+        if (empty()) {
+            throw std::underflow_error("Stack is empty");
+        }
+        return data[topIndex - 1];
+    }
+
+    // РїСЂРѕРІРµСЂРєР° РЅР° РїСѓСЃС‚РѕС‚Сѓ
+    bool empty() const {
+        return topIndex == 0;
+    }
+
+    // РєРѕР»РёС‡РµСЃС‚РІРѕ СЌР»РµРјРµРЅС‚РѕРІ
+    size_t size() const {
+        return topIndex;
+    }
+
+    // РѕС‡РёСЃС‚РєР° СЃС‚РµРєР°
+    void clear() {
+        topIndex = 0;
+    }
+};
+
+#endif // __TSTACK_H__

@@ -1,8 +1,24 @@
-set(target postfix_test)
+# Ищем GoogleTest в системе
+find_package(GTest REQUIRED)
 
-#file(GLOB hdrs "*.h*" "../include/*.h" "../gtest/*.h")
-file(GLOB hdrs "*.h*")
-file(GLOB srcs "*.cpp" "../src/arithmetic.cpp")
+# Создаем тестовый исполняемый файл
+add_executable(postfix_test
+    test_main.cpp
+    test_arithmetic.cpp
+    test_stack.cpp
+)
 
-add_executable(${target} ${srcs} ${hdrs})
-target_link_libraries(${target} gtest)
+# Линкуем с библиотекой и GoogleTest
+target_link_libraries(postfix_test
+    postfix_lib
+    GTest::gtest
+    GTest::gtest_main
+)
+
+# Указываем директории с заголовками
+target_include_directories(postfix_test PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+)
+
+# Добавляем тест в CTest
+add_test(NAME postfix_test COMMAND postfix_test)
