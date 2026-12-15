@@ -1,0 +1,2 @@
+#pragma code_page(65001)
+1 /* CREATEPROCESS_MANIFEST_RESOURCE_ID */ 24 /* RT_MANIFEST */ "C:/Users/рома/mp2-lab3-arithmetic/out/build/x64-Debug/test/CMakeFiles/postfix_test.dir/embed.manifest"
