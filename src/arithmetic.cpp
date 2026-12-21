@@ -7,6 +7,8 @@ int TPostfix::GetPrio(char op)
         return 1;
     if (op == '*' || op == '/') 
         return 2;
+    if (op == '~') 
+        return 3;
     return 0;
 }
 bool TPostfix::IsOper(char c) {
@@ -79,7 +81,7 @@ void TPostfix::toPostfix()
 
     postfixExp = "";
     TStack<string> operators;
-
+    bool unar = true;
     for (int i = 0; i < infixExp.length(); i++)
     {
         char c = infixExp[i];
@@ -106,6 +108,7 @@ void TPostfix::toPostfix()
                 }
             }
             postfixExp = postfixExp + number + " ";
+            unar = false;
         }
 
         else if (isalpha(c))
@@ -128,11 +131,13 @@ void TPostfix::toPostfix()
                 throw runtime_error("Error: don't know this function " + word);
             }
             operators.push(word);
+            unar = false;
         }
 
         else if (c == '(')
         {
             operators.push("(");
+            unar = true;
         }
 
         else if (c == ')')
@@ -149,18 +154,25 @@ void TPostfix::toPostfix()
                 postfixExp = postfixExp + operators.GetTop() + " ";
                 operators.pop();
             }
+            unar = false;
         }
 
         else if (IsOper(c))
         {
-            while (operators.IsEmpty() == false && GetPrio(operators.GetTop()[0]) >= GetPrio(c))
+            char opChar = c;
+            if (c == '-' && unar)
+            {
+                opChar = '~';
+            }
+            while (operators.IsEmpty() == false && GetPrio(operators.GetTop()[0]) >= GetPrio(opChar))
             {
                 postfixExp = postfixExp + operators.GetTop() + " ";
                 operators.pop();
             }
             string op = "";
-            op += c;
+            op += opChar;
             operators.push(op);
+            unar = true;
         }
     }
 
@@ -235,6 +247,16 @@ double TPostfix::calculate()
                     }
 
                     numbers.push(result);
+                }
+                else if (token == "~")
+                {
+                    if (numbers.IsEmpty())
+                    {
+                        throw runtime_error("Error: not enough operands for unary minus");
+                    }
+                    double a = numbers.GetTop();
+                    numbers.pop();
+                    numbers.push(-a);
                 }
 
                 else if (IsFunction(token))

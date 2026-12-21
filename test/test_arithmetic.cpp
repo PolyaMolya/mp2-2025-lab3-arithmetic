@@ -56,3 +56,9 @@ TEST(PostfixTest, UnclosedBracket)
     TPostfix expr("(2+3");
     ASSERT_ANY_THROW(expr.validate());
 }
+
+TEST(PostfixTest, UnarnyMinus)
+{
+    TPostfix expr("-2*-8");
+    EXPECT_EQ(expr.calculate(), 16);
+}
