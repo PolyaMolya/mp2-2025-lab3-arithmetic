@@ -1,4 +1,4 @@
-/*тесты для вычисления арифметических выражений*/
+п»ї/*С‚РµСЃС‚С‹ РґР»СЏ РІС‹С‡РёСЃР»РµРЅРёСЏ Р°СЂРёС„РјРµС‚РёС‡РµСЃРєРёС… РІС‹СЂР°Р¶РµРЅРёР№*/
 
 #include <gtest.h>
 #include "arithmetic.h"
@@ -10,7 +10,7 @@ static double Calc(const string& s)
     return Post(s).calculate();
 }
 
-/*Сообщение об ошибках для выражения*/
+/*РЎРѕРѕР±С‰РµРЅРёРµ РѕР± РѕС€РёР±РєР°С… РґР»СЏ РІС‹СЂР°Р¶РµРЅРёСЏ*/
 static string Err(const string& s)
 {
     try
@@ -24,16 +24,16 @@ static string Err(const string& s)
     return "";
 }
 
-static bool Has(const string& msg, int pos)                              /*msg.find ищет подстроку в msg, если нашёл, возвращает индекс начала совпадения*/
-{                                                                        /*если не нашел, то возвращает npos*/
-    return msg.find("position " + to_string(pos) + ":") != string::npos; /*!= string::npos превращает результат в bool*/
+static bool Has(const string& msg, int pos)                              /*msg.find РёС‰РµС‚ РїРѕРґСЃС‚СЂРѕРєСѓ РІ msg, РµСЃР»Рё РЅР°С€С‘Р», РІРѕР·РІСЂР°С‰Р°РµС‚ РёРЅРґРµРєСЃ РЅР°С‡Р°Р»Р° СЃРѕРІРїР°РґРµРЅРёСЏ*/
+{                                                                        /*РµСЃР»Рё РЅРµ РЅР°С€РµР», С‚Рѕ РІРѕР·РІСЂР°С‰Р°РµС‚ npos*/
+    return msg.find("position " + to_string(pos) + ":") != string::npos; /*!= string::npos РїСЂРµРІСЂР°С‰Р°РµС‚ СЂРµР·СѓР»СЊС‚Р°С‚ РІ bool*/
 }
 
-/*Количество найденных ошибок*/
+/*РљРѕР»РёС‡РµСЃС‚РІРѕ РЅР°Р№РґРµРЅРЅС‹С… РѕС€РёР±РѕРє*/
 static int Count(const string& msg)
 {
     int n = 0;
-    for (size_t p = msg.find("Error at position"); p != string::npos; p = msg.find("Error at position", p + 1)) /*шаг p = msg.find("Error at position", p + 1) ищет следующее вхождение, начиная с позиции p+1*/
+    for (size_t p = msg.find("Error at position"); p != string::npos; p = msg.find("Error at position", p + 1)) /*С€Р°Рі p = msg.find("Error at position", p + 1) РёС‰РµС‚ СЃР»РµРґСѓСЋС‰РµРµ РІС…РѕР¶РґРµРЅРёРµ, РЅР°С‡РёРЅР°СЏ СЃ РїРѕР·РёС†РёРё p+1*/
         n++;
     return n;
 }
@@ -165,7 +165,7 @@ TEST(TPostfix, does_not_hang_on_unknown_symbol)
 
 TEST(TPostfix, groups_invalid_symbols_in_one_error)
 {
-    std::string m = Err("a+зж");
+    std::string m = Err("a+Р·Р¶");
     EXPECT_TRUE(Has(m, 3));
     EXPECT_EQ(1, Count(m));
 }
@@ -206,7 +206,7 @@ TEST(TPostfix, copy_is_independent)
         EXPECT_EQ(a.GetPost(), b.GetPost());
         EXPECT_EQ(a.GetOperand(), b.GetOperand());
         EXPECT_DOUBLE_EQ(3.0, b.calculate(values));
-    }   /*b уничтожен, a должен остаться целым*/
+    }   /*b СѓРЅРёС‡С‚РѕР¶РµРЅ, a РґРѕР»Р¶РµРЅ РѕСЃС‚Р°С‚СЊСЃСЏ С†РµР»С‹Рј*/
     EXPECT_DOUBLE_EQ(3.0, a.calculate(values));
 }
 

@@ -1,4 +1,4 @@
-#pragma once
+п»ї#pragma once
 #include <cstdlib>
 #include <iostream>
 #include <stdexcept>
@@ -10,26 +10,26 @@ template <typename T>
 class TPostfix
 {
 private:
-    string infix; /*исходное выражение*/
-    string postfix; /*результат перевода*/
-    string var; /*имена переменных*/
-    string* lexems; /*лексемы выражения*/
-    int* positions; /*номер первого символа каждой лексемы*/
-    string* var_names; /*имена переменных*/
-    int size_lexems; /*сколько лексем запонено*/
-    int size_var; /*сколько переменных запонено*/
+    string infix; /*РёСЃС…РѕРґРЅРѕРµ РІС‹СЂР°Р¶РµРЅРёРµ*/
+    string postfix; /*СЂРµР·СѓР»СЊС‚Р°С‚ РїРµСЂРµРІРѕРґР°*/
+    string var; /*РёРјРµРЅР° РїРµСЂРµРјРµРЅРЅС‹С…*/
+    string* lexems; /*Р»РµРєСЃРµРјС‹ РІС‹СЂР°Р¶РµРЅРёСЏ*/
+    int* positions; /*РЅРѕРјРµСЂ РїРµСЂРІРѕРіРѕ СЃРёРјРІРѕР»Р° РєР°Р¶РґРѕР№ Р»РµРєСЃРµРјС‹*/
+    string* var_names; /*РёРјРµРЅР° РїРµСЂРµРјРµРЅРЅС‹С…*/
+    int size_lexems; /*СЃРєРѕР»СЊРєРѕ Р»РµРєСЃРµРј Р·Р°РїРѕРЅРµРЅРѕ*/
+    int size_var; /*СЃРєРѕР»СЊРєРѕ РїРµСЂРµРјРµРЅРЅС‹С… Р·Р°РїРѕРЅРµРЅРѕ*/
 
     static bool IsOperator(char x) { return x == '+' || x == '-' || x == '*' || x == '/'; }
     static bool IsDigit(char x) { return (x >= '0' && x <= '9') || x == '.'; }
     static bool IsLetter(char x) { return (x >= 'a' && x <= 'z') || (x >= 'A' && x <= 'Z') || x == '_'; }
 
-    static int Priority(char x); /*приоритет оператора*/
-    void AddError(string& errors, int pos, const string& text); /*собирает сообщения про ошибки*/
+    static int Priority(char x); /*РїСЂРёРѕСЂРёС‚РµС‚ РѕРїРµСЂР°С‚РѕСЂР°*/
+    void AddError(string& errors, int pos, const string& text); /*СЃРѕР±РёСЂР°РµС‚ СЃРѕРѕР±С‰РµРЅРёСЏ РїСЂРѕ РѕС€РёР±РєРё*/
 
-    void segment_lexems(string& errors); /*разбиение строки на лексемы*/
-    void Errors(string& errors); /*проверка порядка лексем и скобок*/
-    void MakePostfix(); /*перевод выражения в постфиксную запись*/
-    T calculate_post(const T* values) const; /*вычисление по постфиксной записи*/
+    void segment_lexems(string& errors); /*СЂР°Р·Р±РёРµРЅРёРµ СЃС‚СЂРѕРєРё РЅР° Р»РµРєСЃРµРјС‹*/
+    void Errors(string& errors); /*РїСЂРѕРІРµСЂРєР° РїРѕСЂСЏРґРєР° Р»РµРєСЃРµРј Рё СЃРєРѕР±РѕРє*/
+    void MakePostfix(); /*РїРµСЂРµРІРѕРґ РІС‹СЂР°Р¶РµРЅРёСЏ РІ РїРѕСЃС‚С„РёРєСЃРЅСѓСЋ Р·Р°РїРёСЃСЊ*/
+    T calculate_post(const T* values) const; /*РІС‹С‡РёСЃР»РµРЅРёРµ РїРѕ РїРѕСЃС‚С„РёРєСЃРЅРѕР№ Р·Р°РїРёСЃРё*/
 public:
     TPostfix(const string& str);
     ~TPostfix();
@@ -42,10 +42,10 @@ public:
     int GetVarCount() const { return size_var; }
 
     T calculate(const T* values) const;
-    T calculate() const; /*ввод с клавиатуры*/
+    T calculate() const; /*РІРІРѕРґ СЃ РєР»Р°РІРёР°С‚СѓСЂС‹*/
 };
 
-template <typename T>   /*конструктор*/
+template <typename T>   /*РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ*/
 TPostfix<T>::TPostfix(const string& str): infix(str), size_lexems(0), size_var(0) 
 {
     int max_size = infix.length() + 1;
@@ -53,7 +53,7 @@ TPostfix<T>::TPostfix(const string& str): infix(str), size_lexems(0), size_var(0
     positions = new int[max_size];
     var_names = new string[max_size];
 
-    string errors; /*сообщения об ошибках*/
+    string errors; /*СЃРѕРѕР±С‰РµРЅРёСЏ РѕР± РѕС€РёР±РєР°С…*/
     segment_lexems(errors);
 
     if (errors.empty())
@@ -69,7 +69,7 @@ TPostfix<T>::TPostfix(const string& str): infix(str), size_lexems(0), size_var(0
     MakePostfix();
 }
 
-template <typename T>   /*конструктор копирования*/
+template <typename T>   /*РєРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РєРѕРїРёСЂРѕРІР°РЅРёСЏ*/
 TPostfix<T>::TPostfix(const TPostfix& other): infix(other.infix), postfix(other.postfix), var(other.var), size_lexems(other.size_lexems), size_var(other.size_var)
 {
     int max_size = infix.length() + 1;
@@ -86,7 +86,7 @@ TPostfix<T>::TPostfix(const TPostfix& other): infix(other.infix), postfix(other.
         var_names[i] = other.var_names[i];
 }
 
-template <typename T>   /*оператор присваивания*/
+template <typename T>   /*РѕРїРµСЂР°С‚РѕСЂ РїСЂРёСЃРІР°РёРІР°РЅРёСЏ*/
 TPostfix<T>& TPostfix<T>::operator=(const TPostfix& other)
 {
     if (this == &other)
@@ -120,7 +120,7 @@ TPostfix<T>& TPostfix<T>::operator=(const TPostfix& other)
     return *this;
 }
 
-template <typename T>   /*деструктор*/
+template <typename T>   /*РґРµСЃС‚СЂСѓРєС‚РѕСЂ*/
 TPostfix<T>::~TPostfix()
 {
     delete[] lexems;
@@ -134,25 +134,25 @@ int TPostfix<T>::Priority(char x)
     if (x == '(') return 0;
     if (x == '+' || x == '-') return 1;
     if (x == '*' || x == '/') return 2;
-    if (x == '~') return 3; /*унарный минус*/
+    if (x == '~') return 3; /*СѓРЅР°СЂРЅС‹Р№ РјРёРЅСѓСЃ*/
     return -1;
 }
 
-template <typename T>   /*добавление сообщения об ошибке в конец строки errors*/
+template <typename T>   /*РґРѕР±Р°РІР»РµРЅРёРµ СЃРѕРѕР±С‰РµРЅРёСЏ РѕР± РѕС€РёР±РєРµ РІ РєРѕРЅРµС† СЃС‚СЂРѕРєРё errors*/
 void TPostfix<T>::AddError(string& errors, int pos, const string& text)
 {
     if (!errors.empty())
         errors += '\n';
-    errors += "Error at position " + to_string(pos) + ": " + text; /*to_string превращает число в строку*/
+    errors += "Error at position " + to_string(pos) + ": " + text; /*to_string РїСЂРµРІСЂР°С‰Р°РµС‚ С‡РёСЃР»Рѕ РІ СЃС‚СЂРѕРєСѓ*/
 }
 
-template <typename T>   /*разбиение на лексемы*/
+template <typename T>   /*СЂР°Р·Р±РёРµРЅРёРµ РЅР° Р»РµРєСЃРµРјС‹*/
 void TPostfix<T>::segment_lexems(string& errors)
 {
     size_t len = infix.length();
     size_t i = 0;
-    int symbol = 1; /*номер текущего символа*/
-    bool flag = true; /*может ли сейчас стоять унарный минус*/
+    int symbol = 1; /*РЅРѕРјРµСЂ С‚РµРєСѓС‰РµРіРѕ СЃРёРјРІРѕР»Р°*/
+    bool flag = true; /*РјРѕР¶РµС‚ Р»Рё СЃРµР№С‡Р°СЃ СЃС‚РѕСЏС‚СЊ СѓРЅР°СЂРЅС‹Р№ РјРёРЅСѓСЃ*/
 
     while (i < len)
     {
@@ -240,32 +240,32 @@ void TPostfix<T>::segment_lexems(string& errors)
         AddError(errors, 1, "empty expression");
 }
 
-template <typename T>    /*проверка порядка лексем и скобок*/
+template <typename T>    /*РїСЂРѕРІРµСЂРєР° РїРѕСЂСЏРґРєР° Р»РµРєСЃРµРј Рё СЃРєРѕР±РѕРє*/
 void TPostfix<T>::Errors(string& errors)
 {
-    TStack<int> brackets; /*позиции открывающих скобок*/
-    bool NextOperand = true; /*true, если операнд/(/~, false, если операция*/
+    TStack<int> brackets; /*РїРѕР·РёС†РёРё РѕС‚РєСЂС‹РІР°СЋС‰РёС… СЃРєРѕР±РѕРє*/
+    bool NextOperand = true; /*true, РµСЃР»Рё РѕРїРµСЂР°РЅРґ/(/~, false, РµСЃР»Рё РѕРїРµСЂР°С†РёСЏ*/
 
     for (int i = 0; i < size_lexems; i++)
     {
-        char c = lexems[i][0]; /*нулевой символ лексемы*/
-        int p = positions[i]; /*номер символа, с которого эта лексема начинается*/
+        char c = lexems[i][0]; /*РЅСѓР»РµРІРѕР№ СЃРёРјРІРѕР» Р»РµРєСЃРµРјС‹*/
+        int p = positions[i]; /*РЅРѕРјРµСЂ СЃРёРјРІРѕР»Р°, СЃ РєРѕС‚РѕСЂРѕРіРѕ СЌС‚Р° Р»РµРєСЃРµРјР° РЅР°С‡РёРЅР°РµС‚СЃСЏ*/
 
         if (c == '(')
         {
-            if (!NextOperand) /*пример 2(3)*/
+            if (!NextOperand) /*РїСЂРёРјРµСЂ 2(3)*/
                 AddError(errors, p, "missing operation sign");
             brackets.push(p);
             NextOperand = true;
         }
         else if (c == ')')
         {
-            if (brackets.IsEmpty()) /*нечего закрывать*/
+            if (brackets.IsEmpty()) /*РЅРµС‡РµРіРѕ Р·Р°РєСЂС‹РІР°С‚СЊ*/
                 AddError(errors, p, "extra closing parenthesis");
             else
             {
                 brackets.pop();
-                if (NextOperand) /*пример () или (a+)*/
+                if (NextOperand) /*РїСЂРёРјРµСЂ () РёР»Рё (a+)*/
                     AddError(errors, p, "missing operand");
                 NextOperand = false;
             }
@@ -276,11 +276,11 @@ void TPostfix<T>::Errors(string& errors)
         }
         else if (IsOperator(c))
         {
-            if (NextOperand) /*пример a+*b или *a */
+            if (NextOperand) /*РїСЂРёРјРµСЂ a+*b РёР»Рё *a */
                 AddError(errors, p, "missing operand");
             NextOperand = true;
         }
-        else /*число или переменная*/
+        else /*С‡РёСЃР»Рѕ РёР»Рё РїРµСЂРµРјРµРЅРЅР°СЏ*/
         {
             if (!NextOperand)
                 AddError(errors, p, "missing operation sign");
@@ -288,11 +288,11 @@ void TPostfix<T>::Errors(string& errors)
         }
     }
     
-    if (NextOperand && lexems[size_lexems - 1][0] != ')') /*выражение не должно заканчиваться операцией или "("*/
+    if (NextOperand && lexems[size_lexems - 1][0] != ')') /*РІС‹СЂР°Р¶РµРЅРёРµ РЅРµ РґРѕР»Р¶РЅРѕ Р·Р°РєР°РЅС‡РёРІР°С‚СЊСЃСЏ РѕРїРµСЂР°С†РёРµР№ РёР»Рё "("*/
         AddError(errors, positions[size_lexems - 1], "missing operand after this symbol");
     
     string unclosed;
-    while (!brackets.IsEmpty()) /*в стеке остались незакрытые скобки*/
+    while (!brackets.IsEmpty()) /*РІ СЃС‚РµРєРµ РѕСЃС‚Р°Р»РёСЃСЊ РЅРµР·Р°РєСЂС‹С‚С‹Рµ СЃРєРѕР±РєРё*/
     {
         string tmp;
         AddError(tmp, brackets.pop(), "unclosed opening bracket");
@@ -309,7 +309,7 @@ void TPostfix<T>::Errors(string& errors)
     }
 }
 
-template <typename T>   /*перевод в постфиксную запись*/
+template <typename T>   /*РїРµСЂРµРІРѕРґ РІ РїРѕСЃС‚С„РёРєСЃРЅСѓСЋ Р·Р°РїРёСЃСЊ*/
 void TPostfix<T>::MakePostfix()
 {
     TStack<string> stack;
@@ -320,15 +320,15 @@ void TPostfix<T>::MakePostfix()
         const string& symbol = lexems[i];
         char c = symbol[0];
 
-        if (IsDigit(c) || IsLetter(c)) /*операнд сразу в результат*/
+        if (IsDigit(c) || IsLetter(c)) /*РѕРїРµСЂР°РЅРґ СЃСЂР°Р·Сѓ РІ СЂРµР·СѓР»СЊС‚Р°С‚*/
             postfix += symbol + " ";
-        else if (c == '(' || c == '~') /*( или ~ в стек*/
+        else if (c == '(' || c == '~') /*( РёР»Рё ~ РІ СЃС‚РµРє*/
             stack.push(symbol);
         else if (c == ')')
         {
             while (stack.top() != "(")
                 postfix += stack.pop() + " ";
-            stack.pop();   // убираем "("
+            stack.pop();   // СѓР±РёСЂР°РµРј "("
         }
         else   // + - * /
         {
@@ -342,10 +342,10 @@ void TPostfix<T>::MakePostfix()
         postfix += stack.pop() + " ";
 
     if (!postfix.empty())
-        postfix.erase(postfix.length() - 1); /*erase(pos) удаляет всё, начиная с позиции pos и до конца строки*/
+        postfix.erase(postfix.length() - 1); /*erase(pos) СѓРґР°Р»СЏРµС‚ РІСЃС‘, РЅР°С‡РёРЅР°СЏ СЃ РїРѕР·РёС†РёРё pos Рё РґРѕ РєРѕРЅС†Р° СЃС‚СЂРѕРєРё*/
 }
 
-template <typename T>   /*вычисление по постфиксной записи*/
+template <typename T>   /*РІС‹С‡РёСЃР»РµРЅРёРµ РїРѕ РїРѕСЃС‚С„РёРєСЃРЅРѕР№ Р·Р°РїРёСЃРё*/
 T TPostfix<T>::calculate_post(const T* values) const
 {
     if (size_var > 0 && values == nullptr)
@@ -358,13 +358,13 @@ T TPostfix<T>::calculate_post(const T* values) const
     {
         if (i < postfix.length() && postfix[i] != ' ')
         {
-            token += postfix[i]; /*лексема ещё читается*/
+            token += postfix[i]; /*Р»РµРєСЃРµРјР° РµС‰С‘ С‡РёС‚Р°РµС‚СЃСЏ*/
         }
-        else if (!token.empty()) /*дошли до пробела или конца и лексема есть*/
+        else if (!token.empty()) /*РґРѕС€Р»Рё РґРѕ РїСЂРѕР±РµР»Р° РёР»Рё РєРѕРЅС†Р° Рё Р»РµРєСЃРµРјР° РµСЃС‚СЊ*/
         {
             char c = token[0];
             if (IsDigit(c))
-                stack.push(static_cast<T>(stod(token.c_str()))); /*stod превращает строку в число*/
+                stack.push(static_cast<T>(stod(token.c_str()))); /*stod РїСЂРµРІСЂР°С‰Р°РµС‚ СЃС‚СЂРѕРєСѓ РІ С‡РёСЃР»Рѕ*/
             else if (IsLetter(c))
             {
                 int k = 0;
@@ -417,13 +417,13 @@ T TPostfix<T>::calculate() const
         {
             string line;
             cout << var_names[i] << " = ";
-            if (!getline(cin, line)) /*читает все символы, которые пользователь ввёл с клавиатуры, до нажатия Enter*/
+            if (!getline(cin, line)) /*С‡РёС‚Р°РµС‚ РІСЃРµ СЃРёРјРІРѕР»С‹, РєРѕС‚РѕСЂС‹Рµ РїРѕР»СЊР·РѕРІР°С‚РµР»СЊ РІРІС‘Р» СЃ РєР»Р°РІРёР°С‚СѓСЂС‹, РґРѕ РЅР°Р¶Р°С‚РёСЏ Enter*/
             {
                 delete[] values;
                 throw runtime_error("input interrupted");
             }
             char* end = nullptr;
-            double d = strtod(line.c_str(), &end); /*попытка прочитать число из строки*/
+            double d = strtod(line.c_str(), &end); /*РїРѕРїС‹С‚РєР° РїСЂРѕС‡РёС‚Р°С‚СЊ С‡РёСЃР»Рѕ РёР· СЃС‚СЂРѕРєРё*/
             while (*end == ' ' || *end == '\r')
                 end++;
             if (end != line.c_str() && *end == '\0')
@@ -441,7 +441,7 @@ T TPostfix<T>::calculate() const
         delete[] values;
         return result;
     }
-    catch (...) /*ловит исключение любого типа*/
+    catch (...) /*Р»РѕРІРёС‚ РёСЃРєР»СЋС‡РµРЅРёРµ Р»СЋР±РѕРіРѕ С‚РёРїР°*/
     {
         delete[] values;
         throw;

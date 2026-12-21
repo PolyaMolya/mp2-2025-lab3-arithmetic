@@ -1,4 +1,4 @@
-#include <iostream>
+ï»¿#include <iostream>
 #include <string>
 #include "arithmetic.h"
 
@@ -8,7 +8,7 @@ int main()
     while (true)
     {
         cout << "Enter an expression (empty line to exit): ";
-        getline(cin, expression); /*÷èòàåò âñå ñèìâîëû, êîòîðûå ïîëüçîâàòåëü ââ¸ë ñ êëàâèàòóðû, äî íàæàòèÿ Enter*/
+        getline(cin, expression); /*Ñ‡Ð¸Ñ‚Ð°ÐµÑ‚ Ð²ÑÐµ ÑÐ¸Ð¼Ð²Ð¾Ð»Ñ‹, ÐºÐ¾Ñ‚Ð¾Ñ€Ñ‹Ðµ Ð¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ñ‚ÐµÐ»ÑŒ Ð²Ð²Ñ‘Ð» Ñ ÐºÐ»Ð°Ð²Ð¸Ð°Ñ‚ÑƒÑ€Ñ‹, Ð´Ð¾ Ð½Ð°Ð¶Ð°Ñ‚Ð¸Ñ Enter*/
         if (expression.empty())
             break;
         try
