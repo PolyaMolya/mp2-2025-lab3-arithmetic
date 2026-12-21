@@ -15,11 +15,11 @@ int main()
         {
             TPostfix<double> p(expression);
             cout << "Postfix form: " << p.GetPost() << endl;
-            cout << "Result: " << p.calculate() << endl;
+            cout << "Result: " << p.calculate() << endl << endl;
         }
         catch (const exception& e)
         {
-            cout << e.what() << endl;
+            cout << e.what() << endl << endl;
         }
     }
     return 0;
