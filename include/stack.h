@@ -20,11 +20,9 @@ public:
         if (size <= 0)
             throw invalid_argument("size must be positive");
         pMem = new T[size];
-        if (tmp == nullptr) throw bad_alloc();
     }
     TStack(const TStack& other) : size(other.size), top(other.top) {
         pMem = new T[size];
-        if (tmp == nullptr) throw bad_alloc();
         for (int i = 0; i <= top; i++) {
             pMem[i] = other.pMem[i];
         }
@@ -41,7 +39,7 @@ public:
     TStack& operator=(const TStack& other) {
         if (this == &other) return *this;
         T* tmp = new T[other.size];
-        if (tmp == nullptr) throw bad_alloc()
+        if (tmp == nullptr) throw bad_alloc();
         for (int i = 0; i <= other.top; i++) tmp[i] = other.pMem[i];
         delete[] pMem;
         pMem = tmp;
