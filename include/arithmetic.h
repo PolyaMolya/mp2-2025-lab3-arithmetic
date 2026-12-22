@@ -7,7 +7,6 @@
 #include <string>
 #include <map>
 #include <stdexcept>
-#include <cctype>
 using namespace std;
 
 class TPostfix {
@@ -21,10 +20,10 @@ private:
         return c == '+' || c == '-' || c == '*' || c == '/';
     }
     static bool isletter(char c) {
-        return isalpha((unsigned char)c) != 0;
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
     }
     static bool isnumber(char c) {
-        return isdigit((unsigned char)c) != 0;
+        return c >= '0' && c <= '9';
     }
     static int prior(char op) {
         switch (op) {

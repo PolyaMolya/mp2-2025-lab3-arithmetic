@@ -34,6 +34,7 @@ public:
     }
     ~TStack() {
         delete[] pMem;
+        pMem = nullptr;
     }
 
     TStack& operator=(const TStack& other) {

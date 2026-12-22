@@ -1,5 +1,4 @@
 #include <gtest.h>
-#include <gtest.h>
 #include "arithmetic.h"
 
 TEST(TPostfix, can_create_postfix)
@@ -239,4 +238,23 @@ TEST(TPostfix, reports_missing_closing_bracket_position)
         string message = e.what();
         EXPECT_NE(message.find("1"), string::npos);
     }
+}
+//Тест, что перевод в постфиксную запись верна
+TEST(TPostfix, higher_priority) {
+    TPostfix p("a+b*c");
+    EXPECT_EQ(p.getpostfix(), "a b c * + ");
+}
+
+TEST(TPostfix, brackets_change_order) {
+    TPostfix p("(a+b)*c");
+    EXPECT_EQ(p.getpostfix(), "a b + c * ");
+}
+TEST(TPostfix, multi_digit_numbers) {
+    TPostfix p("12+345");
+    EXPECT_EQ(p.getpostfix(), "12 345 + ");
+}
+
+TEST(TPostfix, real_numbers) {
+    TPostfix p("1.5+x");
+    EXPECT_EQ(p.getpostfix(), "1.5 x + ");
 }
