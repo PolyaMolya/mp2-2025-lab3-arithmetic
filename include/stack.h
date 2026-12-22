@@ -1,9 +1,116 @@
-// объявление и реализация шаблонного стека
-// стек поддерживает операции: 
-// - вставка элемента, 
-// - извлечение элемента, 
-// - просмотр верхнего элемента (без удаления)
-// - проверка на пустоту, 
-// - получение количества элементов в стеке
-// - очистка стека
-// при вставке в полный стек должна перевыделяться память
+п»ї// РѕР±СЉСЏРІР»РµРЅРёРµ Рё СЂРµР°Р»РёР·Р°С†РёСЏ С€Р°Р±Р»РѕРЅРЅРѕРіРѕ СЃС‚РµРєР°
+// СЃС‚РµРє РїРѕРґРґРµСЂР¶РёРІР°РµС‚ РѕРїРµСЂР°С†РёРё: 
+// - РІСЃС‚Р°РІРєР° СЌР»РµРјРµРЅС‚Р°, 
+// - РёР·РІР»РµС‡РµРЅРёРµ СЌР»РµРјРµРЅС‚Р°, 
+// - РїСЂРѕСЃРјРѕС‚СЂ РІРµСЂС…РЅРµРіРѕ СЌР»РµРјРµРЅС‚Р° (Р±РµР· СѓРґР°Р»РµРЅРёСЏ)
+// - РїСЂРѕРІРµСЂРєР° РЅР° РїСѓСЃС‚РѕС‚Сѓ, 
+// - РїРѕР»СѓС‡РµРЅРёРµ РєРѕР»РёС‡РµСЃС‚РІР° СЌР»РµРјРµРЅС‚РѕРІ РІ СЃС‚РµРєРµ
+// - РѕС‡РёСЃС‚РєР° СЃС‚РµРєР°
+// РїСЂРё РІСЃС‚Р°РІРєРµ РІ РїРѕР»РЅС‹Р№ СЃС‚РµРє РґРѕР»Р¶РЅР° РїРµСЂРµРІС‹РґРµР»СЏС‚СЊСЃСЏ РїР°РјСЏС‚СЊ
+
+#pragma once
+#include <stdexcept>
+using namespace std;
+
+template <typename T>
+class TStack {
+protected:
+	int current;   /*РЅРѕРјРµСЂ С‚РµРєСѓС‰РµРіРѕ СЌР»РµРјРµРЅС‚Р°*/
+	int size;  /*РјР°РєСЃРёРјР°Р»СЊРЅРѕРµ РєРѕР»РёС‡РµСЃС‚РІРѕ СЌР»РµРјРµРЅС‚РѕРІ*/
+	T* data;
+public:
+	TStack() : current(-1), size(0), data(nullptr) {}
+
+	TStack(int sz) {
+		current= -1;
+		size=sz;
+		if (size <=0)
+			throw invalid_argument("Size must be positive");
+		data = new T[size];
+	}
+
+	TStack(const TStack& s) {
+		current = s.current;
+		size = s.size;
+		if (s.size == 0 || s.data == nullptr) {
+			data = nullptr;
+		}
+		else {
+			data = new T[s.size];
+			for (int i = 0; i <= current; i++)
+				data[i] = s.data[i];
+		}
+	}
+
+	bool IsEmpty() const { /*true, РµСЃР»Рё СЃС‚РµРє РїСѓСЃС‚*/
+		return(current == -1);
+	}
+
+	bool IsFull() const { /*true, РµСЃР»Рё СЃС‚РµРє РїРѕР»РѕРЅ*/
+		return(current == size - 1);
+	}
+
+	int Getsize() const { /*РєРѕР»-РІРѕ СЌР»РµРјРµРЅС‚РѕРІ*/
+		return current+1;
+	}
+	
+	void clear() {
+		current = -1;
+	}
+
+	void push(const T& element) {
+		if (IsFull()) {
+			int new_size;
+			if (size != 0)
+				new_size = size * 2;
+			else
+				new_size = 1;
+			T* tmp = new T[new_size];
+			for (int i = 0; i <= current; i++) {
+				tmp[i] = data[i];
+			}
+			delete[] data;
+			data = tmp;
+			size = new_size;
+		}
+		current++;
+		data[current] = element;
+	}
+
+	T top() const { /*РІРѕР·РІСЂР°С‰Р°РµС‚ РІРµСЂС…РЅРёР№ СЌР»РµРјРµРЅС‚*/
+		if (IsEmpty())
+			throw out_of_range("stack is empty");
+		return data[current];
+	}
+
+	T pop() { /*РІРѕР·РІСЂР°С‰Р°РµС‚ Рё СѓРґР°Р»СЏРµС‚ РІРµСЂС…РЅРёР№ СЌР»РµРјРµРЅС‚*/
+		if (IsEmpty())
+			throw out_of_range("stack is empty");
+		return data[current--];
+	}
+	
+	~TStack() {
+		delete[] data;
+		data = nullptr;
+	}
+
+	TStack& operator =(const TStack& s) {
+		if (this == &s)
+			return *this;
+		if (s.size <= 0 || s.data == nullptr) {
+			delete[] data;
+			data = nullptr;
+			size = 0;
+			current = -1;
+			return *this;
+		}
+		T* tmp = new T[s.size];
+		for (int i = 0; i <= s.current; i++)
+			tmp[i] = s.data[i];
+		delete[] data;
+		data = tmp;
+		size = s.size;
+		current = s.current;
+		return *this;
+	}
+};
