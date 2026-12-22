@@ -179,18 +179,22 @@ void TPostfix<T>::segment_lexems(string& errors)
         {
             string num;
             int dots = 0;
-            int digits = 0;
+            int err_pos = 0; /*позиция ошибки внутри числа, 0 - ошибки нет*/
             while (i < len && IsDigit(infix[i]))
             {
                 if (infix[i] == '.')
+                {
                     dots++;
-                else
-                    digits++;
+                    if (dots == 2) /*вторая точка в числе - это и есть ошибка*/
+                        err_pos = symbol + num.length();
+                }
                 num += infix[i];
                 i++;
             }
-            if (dots > 1 || digits == 0)
-                AddError(errors, symbol, "invalid number");
+            if (err_pos == 0 && num[num.length() - 1] == '.') /*точка в конце: "12." или одна "."*/
+                err_pos = symbol + num.length() - 1;
+            if (err_pos != 0)
+                AddError(errors, err_pos, "invalid number");
             lexems[size_lexems] = num;
             positions[size_lexems] = symbol;
             size_lexems++;

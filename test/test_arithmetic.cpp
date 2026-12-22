@@ -154,9 +154,17 @@ TEST(TPostfix, detects_wrong_symbols_and_numbers)
     std::string m = Err("a$b#");
     EXPECT_TRUE(Has(m, 2) && Has(m, 4));
     EXPECT_EQ(2, Count(m));
-    EXPECT_TRUE(Has(Err("1+2.3.4"), 3));
+    EXPECT_TRUE(Has(Err("1+2.3.4"), 6));
     EXPECT_TRUE(Has(Err("."), 1));
 }
+
+TEST(TPostfix, detects_dot_at_the_end_of_number)
+{
+    EXPECT_TRUE(Has(Err("12.+5"), 3));
+    EXPECT_TRUE(Has(Err("3.+x"), 2));
+    EXPECT_TRUE(Has(Err("(2.)+1"), 3));
+}
+
 
 TEST(TPostfix, does_not_hang_on_unknown_symbol)
 {
