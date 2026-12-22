@@ -1,0 +1,10 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/cmake_install.cmake",
+		"C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/samples/cmake_install.cmake",
+		"C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/test/cmake_install.cmake",
+		"C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/gtest/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

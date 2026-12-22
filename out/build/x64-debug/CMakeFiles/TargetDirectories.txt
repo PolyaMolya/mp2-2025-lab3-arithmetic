@@ -1,0 +1,11 @@
+C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/CMakeFiles/edit_cache.dir
+C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/CMakeFiles/rebuild_cache.dir
+C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/samples/CMakeFiles/postfix.dir
+C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/samples/CMakeFiles/edit_cache.dir
+C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/samples/CMakeFiles/rebuild_cache.dir
+C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/test/CMakeFiles/postfix_test.dir
+C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/test/CMakeFiles/edit_cache.dir
+C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/test/CMakeFiles/rebuild_cache.dir
+C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/gtest/CMakeFiles/gtest.dir
+C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/gtest/CMakeFiles/edit_cache.dir
+C:/Users/Admin/mp2-lab3-arithmetic/out/build/x64-debug/gtest/CMakeFiles/rebuild_cache.dir
