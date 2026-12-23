@@ -2,13 +2,16 @@
 // 
 // 
 // 
-#pragma once
+
 #include "stack.h"
 #include <iostream>
 #include <vector>
+#include <cctype>  //for isdigit, isspace, isalpha, isalnum
 #include <string>
-#include <stdexcept>  
+#include <stdexcept>  //for runtime error
 #include <sstream> // чтение лексем //аналог iostream но для строк
+
+
 
 template <typename T>
 class TPostfix {
@@ -18,6 +21,9 @@ private:
 	std::string infix;    // строка для хранения инфиксного выражения
 	std::string human;    // строка для хранения человеческой записи
 	std::vector<int> positions;  // для поиска номера некорректного символа
+	std::vector<std::string> var_names;  // имена переменных
+	std::vector<T> var_values;           // их значения (под теми же номерами)
+
 
 	int priority(const std::string& op) {  //мб не понадобится
 		if (op == "(") return 0;
@@ -27,23 +33,59 @@ private:
 		return -1;
 	}
 
+	int find_variable(const std::string& name) {
+		for (size_t i = 0; i < var_names.size(); i++)
+			if (var_names[i] == name) return static_cast<int>(i);
+		return -1;
+	}
+
 	// стоит ли в позиции k цифра
 	bool is_digit(int k) {
 		return k < static_cast<int>(human.length()) && human[k] >= '0' && human[k] <= '9';
 	}
 
-	// начинается ли с позиции k число: "5" или ".5"
+	// начинается ли с позиции k число: "5" или ".5" == 0.5
 	bool is_number_start(int k) {
 		if (is_digit(k)) return true;
 		return k < static_cast<int>(human.length()) &&
 			(human[k] == '.' || human[k] == ',') && is_digit(k + 1);
 	}
 
+	bool is_letter(int k) {
+		return k < static_cast<int>(human.length()) &&
+			(std::isalpha(static_cast<unsigned char>(human[k])) || human[k] == '_');
+	}
+
+	void read_variables(const std::vector<std::string>& s) {
+		this->var_names.clear();
+		this->var_values.clear();
+		for (const std::string& item : s) {
+			// пропускаем всё, что не является именем переменной, и уже введённые
+			if (!(std::isalpha(static_cast<unsigned char>(item[0])) || item[0] == '_') ||
+				this->find_variable(item) != -1) continue;
+
+			std::cout << "enter " << item << " = ";
+			std::string line;
+			std::getline(std::cin, line);
+			for (char& c : line)
+				if (c == ',') c = '.';  // как и в выражении, разрешаем запятую
+
+			std::stringstream ss(line);
+			double value;
+			// должно быть ровно одно число и ничего лишнего
+			if (!(ss >> value) || !(ss >> std::ws).eof())
+				throw std::runtime_error("invalid value of variable '" + item + "'");
+			this->var_names.push_back(item);
+			this->var_values.push_back(static_cast<T>(value));
+		}
+	}
+
+
 public:
 	TPostfix() {}
-	T calculate_post();  // вычисление постфиксного выражения
-	void translate(std::vector<std::string> s); // перевод человеческой записи в постфиксную
-	std::vector<std::string> divide_lecsems();  // разделение на лексемы
+	T calculate_post();  // вычисление постфиксного выражения   3
+	void translate(std::vector<std::string> s); // перевод человеческой записи в постфиксную  2
+	std::vector<std::string> divide_lecsems();  // разделение на лексемы  1
 
 	void check_syntax(const std::vector<std::string>& s);
 	
@@ -115,11 +157,19 @@ std::vector<std::string> TPostfix<T>::divide_lecsems() {
 				}
 			}
 
-			res.push_back(tmp);
+			res.push_back(tmp);  
 			this->positions.push_back(i + 1);  ////
 			i = j - 1;
 		}
-		else if (is_unary_minus && i + 1 < l && this->human[i + 1] == '(') {
+		else if (is_letter(i)) {  
+			int j = i;
+			while (is_letter(j) || is_digit(j)) j++;
+			res.push_back(this->human.substr(i, j - i));
+			this->positions.push_back(i + 1);
+			i = j - 1;
+		}
+
+		else if (is_unary_minus && i + 1 < l && (this->human[i + 1] == '(' || is_letter(i + 1))) {
 			res.push_back("~");
 			this->positions.push_back(i + 1);  ////
 		}
@@ -130,12 +180,13 @@ std::vector<std::string> TPostfix<T>::divide_lecsems() {
 		}
 		else {
 			throw std::runtime_error("unknown symbol '" + std::string(1, this->human[i]) +
-				"' on position " + std::to_string(i + 1));
+				"' on position " + std::to_string(i + 1));    
 		}
 	}
 
 	return res;
 }
+
 //вероятнее всего костыль, но хз как по-другому
 template <typename T>
 void TPostfix<T>::check_syntax(const std::vector<std::string>& s) {  // если этот ужас можно написать проще, то напиши пж как :)
@@ -189,7 +240,7 @@ void TPostfix<T>::check_syntax(const std::vector<std::string>& s) {  // если
 template <typename T>
 void TPostfix<T>::translate(std::vector<std::string> s) {
 	TStack<std::string> op_stack;
-	this->postfix.clear();
+	this->postfix.clear();  
 
 	for (size_t i = 0; i < s.size(); i++) {
 		std::string item = s[i];
@@ -203,7 +254,7 @@ void TPostfix<T>::translate(std::vector<std::string> s) {
 				op_stack.pop();
 			}
 			if (!op_stack.Is_empty()) {
-				op_stack.pop(); // удаляем '('
+				op_stack.pop(); // удаляем '('  
 			}
 		}
 		else if (item == "+" || item == "-" || item == "*" || item == "/") {
@@ -232,7 +283,7 @@ void TPostfix<T>::translate(std::vector<std::string> s) {
 template <typename T>
 T TPostfix<T>::calculate_post() {
 	this->st.clear();
-	std::stringstream ss(this->postfix);
+	std::stringstream ss(this->postfix);  
 	std::string token;
 
 	// Читаем постфиксную строку по лексемам (они разделены пробелами)
@@ -257,6 +308,10 @@ T TPostfix<T>::calculate_post() {
 				this->st.push(left / right);
 			}
 		}
+		else if (std::isalpha(static_cast<unsigned char>(token[0])) || token[0] == '_') {
+			this->st.push(this->var_values[this->find_variable(token)]);  // переменная: кладём в стек её значение
+		}
+
 		else {
 			// Преобразуем строку в число типа T и кладём в стек
 			this->st.push(static_cast<T>(std::stod(token)));  //stod - string to double
@@ -273,8 +328,8 @@ T TPostfix<T>::calculate() {
 	std::vector<std::string> lec = this->divide_lecsems();
 	this->check_syntax(lec); //
 	this->translate(lec);
+	this->read_variables(lec);
 	T res = this->calculate_post();
 	return res;
 }
-
 
