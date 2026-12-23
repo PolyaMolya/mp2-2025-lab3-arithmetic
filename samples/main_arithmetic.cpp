@@ -1,35 +1,34 @@
-// реализация пользовательского приложения
+// СЂРµР°Р»РёР·Р°С†РёСЏ РїРѕР»СЊР·РѕРІР°С‚РµР»СЊСЃРєРѕРіРѕ РїСЂРёР»РѕР¶РµРЅРёСЏ
 
 #include "arithmetic.h"
 #include <iostream>
-#include <windows.h>
-
-using namespace std;
+#include <map>
+#include <string>
 
 int main() {
-    SetConsoleCP(1251);
-    SetConsoleOutputCP(1251);
+    //setlocale(LC_ALL, "Russian");
 
-    string expr;
-    cout << "Поддерживаемые операции: +, -, *, / и унарный минус" << endl;
-    cout << "Введите выражение: ";
-    getline(cin, expr);
+    std::string expr;
+    std::cout << "Vvedite arifmeticheskoe vyrazhenie: ";
+    std::getline(std::cin, expr);
 
     try {
-        TPostfix p(expr);
-        cout << "Постфиксная запись: " << p.getPostfix() << endl;
+        TArithmetic ar(expr);
 
-        for (auto& var : p.getVariables()) {
-            double value;
-            cout << "Введите значение " << var.first << ": ";
-            cin >> value;
-            p.setVariable(var.first, value);
+        std::cout << "Postfiksnaya zapis: " << ar.GetPostfix() << "\n";
+
+        std::map<char, double> values;
+        for (char v : ar.GetOperands()) {
+            double x;
+            std::cout << "Znachenie peremennoy " << v << ": ";
+            std::cin >> x;
+            values[v] = x;
         }
 
-        cout << "Результат: " << p.calculate() << endl;
+        std::cout << "Rezultat: " << ar.Calculate(values) << "\n";
     }
-    catch (const exception& e) {
-        cout << "Ошибка: " << e.what() << endl;
+    catch (const std::exception& e) {
+        std::cout << "Oshibka: " << e.what() << "\n";
     }
 
     return 0;

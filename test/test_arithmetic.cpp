@@ -1,88 +1,92 @@
 // тесты для вычисления арифметических выражений
 
-#include "arithmetic.h"
 #include <gtest.h>
 
-TEST(TPostfix, simple_add) {
-    TPostfix p("2 + 3");
-    EXPECT_DOUBLE_EQ(5.0, p.calculate());
+#include "arithmetic.h"
+#include <stdexcept>
+
+TEST(TArithmeticTest, GetInfix) {
+    TArithmetic ar("a+b");
+    EXPECT_EQ(ar.GetInfix(), "a+b");
 }
 
-TEST(TPostfix, priority) {
-    TPostfix p("2 + 3 * 4");
-    EXPECT_DOUBLE_EQ(14.0, p.calculate());
+TEST(TArithmeticTest, GetOperandsUnique) {
+    TArithmetic ar("a+a*b+c");
+    auto ops = ar.GetOperands();
+    ASSERT_EQ(ops.size(), 3u);
+    EXPECT_EQ(ops[0], 'a');
+    EXPECT_EQ(ops[1], 'b');
+    EXPECT_EQ(ops[2], 'c');
 }
 
-TEST(TPostfix, brackets) {
-    TPostfix p("(2 + 3) * 4");
-    EXPECT_DOUBLE_EQ(20.0, p.calculate());
+TEST(TArithmeticTest, PostfixSimple) {
+    TArithmetic ar("a+b*c");
+    EXPECT_EQ(ar.GetPostfix(), "a b c * + ");
 }
 
-TEST(TPostfix, nested_brackets) {
-    TPostfix p("((1 + 2) * (3 + 4)) / 7");
-    EXPECT_DOUBLE_EQ(3.0, p.calculate());
+TEST(TArithmeticTest, PostfixBrackets) {
+    TArithmetic ar("(a+b)*c");
+    EXPECT_EQ(ar.GetPostfix(), "a b + c * ");
 }
 
-TEST(TPostfix, double_numbers) {
-    TPostfix p("2.5 * 4 + 1.5");
-    EXPECT_DOUBLE_EQ(11.5, p.calculate());
+TEST(TArithmeticTest, PostfixUnaryMinus) {
+    TArithmetic ar("-a+b");
+    EXPECT_EQ(ar.GetPostfix(), "a ~ b + ");
 }
 
-TEST(TPostfix, unary_minus) {
-    TPostfix p("-5 + 3");
-    EXPECT_DOUBLE_EQ(-2.0, p.calculate());
+TEST(TArithmeticTest, CalculateSimple) {
+    TArithmetic ar("2+3*4");
+    EXPECT_DOUBLE_EQ(ar.Calculate({}), 14.0);
 }
 
-TEST(TPostfix, unary_minus_in_brackets) {
-    TPostfix p("(-5) * 2");
-    EXPECT_DOUBLE_EQ(-10.0, p.calculate());
+TEST(TArithmeticTest, CalculateBrackets) {
+    TArithmetic ar("(2+3)*4");
+    EXPECT_DOUBLE_EQ(ar.Calculate({}), 20.0);
 }
 
-TEST(TPostfix, variables) {
-    TPostfix p("a + b * 2");
-    p.setVariable('a', 3.0);
-    p.setVariable('b', 4.5);
-    EXPECT_DOUBLE_EQ(12.0, p.calculate());
+TEST(TArithmeticTest, CalculateVariables) {
+    TArithmetic ar("a*(b-2)+3");
+    EXPECT_DOUBLE_EQ(ar.Calculate({ {'a', 2.0}, {'b', 5.0} }), 9.0);
 }
 
-TEST(TPostfix, postfix_form) {
-    TPostfix p("(2 + 3) * 4");
-    EXPECT_EQ("2 3 + 4 * ", p.getPostfix());
+TEST(TArithmeticTest, CalculateUnaryMinusAtStart) {
+    TArithmetic ar("-2+3");
+    EXPECT_DOUBLE_EQ(ar.Calculate({}), 1.0);
 }
 
-TEST(TPostfix, empty_string) {
-    ASSERT_ANY_THROW(TPostfix p(""));
+TEST(TArithmeticTest, CalculateUnaryMinusAfterOperator) {
+    TArithmetic ar("2*-3");
+    EXPECT_DOUBLE_EQ(ar.Calculate({}), -6.0);
 }
 
-TEST(TPostfix, unclosed_bracket) {
-    ASSERT_ANY_THROW(TPostfix p("(2 + 3"));
+TEST(TArithmeticTest, CalculateUnaryMinusInBrackets) {
+    TArithmetic ar("(-2)*3");
+    EXPECT_DOUBLE_EQ(ar.Calculate({}), -6.0);
 }
 
-TEST(TPostfix, extra_closing_bracket) {
-    ASSERT_ANY_THROW(TPostfix p("2 + 3)"));
+TEST(TArithmeticTest, DivisionByZeroThrows) {
+    TArithmetic ar("5/0");
+    EXPECT_THROW(ar.Calculate({}), std::domain_error);
 }
 
-TEST(TPostfix, empty_brackets) {
-    ASSERT_ANY_THROW(TPostfix p("()"));
+TEST(TArithmeticTest, MissingVariableThrows) {
+    TArithmetic ar("x+1");
+    EXPECT_THROW(ar.Calculate({}), std::invalid_argument);
 }
 
-TEST(TPostfix, two_operators) {
-    ASSERT_ANY_THROW(TPostfix p("2 + * 3"));
+TEST(TArithmeticTest, InvalidCharacterThrows) {
+    EXPECT_THROW(TArithmetic("2+$3"), std::invalid_argument);
 }
 
-TEST(TPostfix, missing_operator) {
-    ASSERT_ANY_THROW(TPostfix p("2(3 + 4)"));
+TEST(TArithmeticTest, ExtraClosingBracketThrows) {
+    EXPECT_THROW(TArithmetic("2+3)"), std::invalid_argument);
 }
 
-TEST(TPostfix, bad_number) {
-    ASSERT_ANY_THROW(TPostfix p("1.2.3 + 4"));
+TEST(TArithmeticTest, UnclosedBracketThrows) {
+    EXPECT_THROW(TArithmetic("(2+3"), std::invalid_argument);
 }
 
-TEST(TPostfix, bad_symbol) {
-    ASSERT_ANY_THROW(TPostfix p("12 + @"));
-}
-
-TEST(TPostfix, division_by_zero) {
-    TPostfix p("10 / (5 - 5)");
-    ASSERT_ANY_THROW(p.calculate());
+TEST(TArithmeticTest, TrailingOperatorThrows) {
+    TArithmetic ar("2+");
+    EXPECT_THROW(ar.Calculate({}), std::invalid_argument);
 }

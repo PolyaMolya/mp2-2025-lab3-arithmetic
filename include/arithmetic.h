@@ -1,28 +1,26 @@
 // объ€вление функций и классов дл€ вычислени€ арифметических выражений
 
-#pragma once
-#include "stack.h"
 #include <string>
+#include <vector>
 #include <map>
 
-using namespace std;
-
-class TPostfix {
-private:
-    string infix;
-    string postfix;
-    map<char, int> priority;
-    map<char, double> variables;
-
-    void check();
-    void convert();
-
+class TArithmetic {
+    std::string infix;
+    std::string postfix;
+    std::vector<char> lexems;
+    std::map<char, int> priority;      
+    std::vector<size_t> lexemPos;
+    std::map<char, double> operands;   
+    void Parse();                      
+    void ToPostfix();                  
 public:
-    TPostfix(const string& expr);
-
-    string getInfix() const { return infix; }
-    string getPostfix() const { return postfix; }
-    const map<char, double>& getVariables() const { return variables; }
-    void setVariable(char name, double value) { variables[name] = value; }
-    double calculate();
+    TArithmetic(std::string infx) : infix(infx) {
+        priority = { {'+', 1}, {'-', 1}, {'*', 2}, {'/', 2}, {'~', 3 } };
+		Parse();
+        ToPostfix();
+    }
+    std::string GetInfix() const { return infix; }
+    std::string GetPostfix() const { return postfix; }
+    std::vector<char> GetOperands() const;
+    double Calculate(const std::map<char, double>& values);
 };

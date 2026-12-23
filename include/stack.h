@@ -1,96 +1,51 @@
 // объ€вление и реализаци€ шаблонного стека
-// стек поддерживает операции:
-// - вставка элемента,
-// - извлечение элемента,
+// стек поддерживает операции: 
+// - вставка элемента, 
+// - извлечение элемента, 
 // - просмотр верхнего элемента (без удалени€)
-// - проверка на пустоту,
+// - проверка на пустоту, 
 // - получение количества элементов в стеке
 // - очистка стека
 // при вставке в полный стек должна перевыдел€тьс€ пам€ть
 
-#pragma once
+#include <vector>
 #include <stdexcept>
-
-using namespace std;
 
 template <typename T>
 class TStack {
 private:
-    T* pMem;
-    int top;
-    int size;
-
+	std::vector<T> data; //container dlya hraneniya elementov steka
+	size_t topIndex; //index verhnego elementa steka
 public:
-    TStack() : pMem(nullptr), top(-1), size(0) {}
+	TStack() : topIndex(-1) {}
 
-    TStack(int sz) : top(-1), size(sz) {
-        if (sz <= 0)
-            throw invalid_argument("size <= 0");
-        pMem = new T[sz];
-    }
+	size_t size() const { return topIndex + 1; }
+	
+	bool IsEmpty() const { return topIndex == -1; }
 
-    TStack(const TStack& other) : top(other.top), size(other.size) {
-        if (other.pMem == nullptr) {
-            pMem = nullptr;
-        }
-        else {
-            pMem = new T[other.size];
-            for (int i = 0; i <= top; i++)
-                pMem[i] = other.pMem[i];
-        }
-    }
+	void Push(const T& value) {
+		data.push_back(value);
+		topIndex++;
+	}
 
-    ~TStack() {
-        delete[] pMem;
-    }
+	T Pop() {
+		if (IsEmpty())
+			throw std::underflow_error("Stack is empty");
+		T value = data[topIndex];
+		data.pop_back();
+		topIndex--;
+		return value;
+	}
 
-    TStack& operator=(const TStack& other) {
-        if (this == &other)
-            return *this;
-        delete[] pMem;
-        top = other.top;
-        size = other.size;
-        if (other.pMem == nullptr) {
-            pMem = nullptr;
-        }
-        else {
-            pMem = new T[other.size];
-            for (int i = 0; i <= top; i++)
-                pMem[i] = other.pMem[i];
-        }
-        return *this;
-    }
+	T Top() const {
+		if (IsEmpty())
+			throw std::underflow_error("Stack is empty");
+		return data[topIndex];
+	}
 
-    void push(const T& data) {
-        if (top == size - 1) {
-            int newsize = size * 2;
-            if (newsize == 0)
-                newsize = 1;
-            T* newMem = new T[newsize];
-            for (int i = 0; i <= top; i++)
-                newMem[i] = pMem[i];
-            delete[] pMem;
-            pMem = newMem;
-            size = newsize;
-        }
-        pMem[++top] = data;
-    }
+	void Clear() {
+		data.clear();
+		topIndex = -1;
+	}
 
-    T pop() {
-        if (top == -1)
-            throw out_of_range("pop from empty stack");
-        return pMem[top--];
-    }
-
-    T Top() const {
-        if (top == -1)
-            throw out_of_range("top of empty stack");
-        return pMem[top];
-    }
-
-    bool isempty() const { return top == -1; }
-    bool isfull() const { return top == size - 1; }
-    int getsize() const { return top + 1; }
-
-    void clear() { top = -1; }
 };
