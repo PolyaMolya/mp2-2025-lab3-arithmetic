@@ -60,5 +60,11 @@ TEST(PostfixTest, UnclosedBracket)
 TEST(PostfixTest, UnarnyMinus)
 {
     TPostfix expr("-2*-8");
-    EXPECT_EQ(expr.calculate(), 16);
+    EXPECT_EQ(expr.calculate(), 16.0);
+}
+TEST(PostfixTest, VariablesCheck)
+{
+    TPostfix expr("x*3+5");
+    expr.setVariable('x', 5.0);
+    EXPECT_EQ(expr.calculate(), 20.0);
 }

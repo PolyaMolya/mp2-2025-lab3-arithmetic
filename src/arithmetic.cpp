@@ -19,11 +19,25 @@ bool TPostfix::IsFunction(string s)
 {
     return s == "sin" || s == "cos";
 }
+bool TPostfix::Misdigit(char c)
+{
+    return c >= '0' && c <= '9';
+}
+bool TPostfix::Misalpha(char c)
+{
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+}
 
 TPostfix::TPostfix(string expr) {
     infixExp = expr;
     postfixExp = "";
+    for (int i = 0; i < 26; i++)
+    {
+        VarVal[i] = 0;
+        VarSet[i] = false;
+    }
 }
+
 string TPostfix::getInfix()
 {
     return infixExp;
@@ -33,6 +47,13 @@ string TPostfix::getPostfix()
     return postfixExp;
 }
 
+void TPostfix::setVariable(char name, double value)
+{
+        if (name < 'a' || name > 'z')
+            throw runtime_error("Error: wrong variable name");
+        VarVal[name - 'a'] = value;
+        VarSet[name - 'a'] = true;
+}
 void TPostfix::validate() // Для скобок
 {
     if (infixExp.empty())
@@ -48,7 +69,7 @@ void TPostfix::validate() // Для скобок
 
         if (c == ' ') 
             continue;
-        if (!isalpha(c) && !isdigit(c) && c != '.' && !IsOper(c) && c != '(' && c != ')')
+        if (!Misalpha(c) && !Misdigit(c) && c != '.' && !IsOper(c) && c != '(' && c != ')')
         {
             throw runtime_error("Error in position " + to_string(i) + ": Restricted symbol");
         }
@@ -91,13 +112,13 @@ void TPostfix::toPostfix()
             continue;
         }
 
-        if (isdigit(c) || c == '.')
+        if (Misdigit(c) || c == '.')
         {
             string number = "";
 
             for (int j = i; j < infixExp.length(); j++)
             {
-                if (isdigit(infixExp[j]) || infixExp[j] == '.')
+                if (Misdigit(infixExp[j]) || infixExp[j] == '.')
                 {
                     number += infixExp[j];
                     i = j; 
@@ -111,12 +132,12 @@ void TPostfix::toPostfix()
             unar = false;
         }
 
-        else if (isalpha(c))
+        else if (Misalpha(c))
         {
             string word = "";
             for (int j = i; j < infixExp.length(); j++)
             {
-                if (isalpha(infixExp[j]))
+                if (Misalpha(infixExp[j]))
                 {
                     word += infixExp[j];
                     i = j;
@@ -126,12 +147,20 @@ void TPostfix::toPostfix()
                     break;
                 }
             }
-            if (IsFunction(word) == false)
+            if (word.length() == 1)
             {
-                throw runtime_error("Error: don't know this function " + word);
+                postfixExp = postfixExp + word + " ";
+                unar = false;
             }
-            operators.push(word);
-            unar = false;
+            else
+            {
+                if (IsFunction(word) == false)
+                {
+                    throw runtime_error("Error: don't know this function " + word);
+                }
+                operators.push(word);
+                unar = false;
+            }
         }
 
         else if (c == '(')
@@ -200,7 +229,7 @@ double TPostfix::calculate()
 
             if (token != "")
             {
-                if (isdigit(token[0]) || token[0] == '.')
+                if (Misdigit(token[0]) || token[0] == '.')
                 {
                     try
                     {
@@ -210,6 +239,15 @@ double TPostfix::calculate()
                     {
                         throw runtime_error("Incorrect number " + token);
                     }
+                }
+                else if (token.length() == 1 && Misalpha(token[0]))
+                {
+                    int index = token[0] - 'a';
+                    if (VarSet[index] == false)
+                    {
+                        throw runtime_error("Error: variable " + token + " is not set");
+                    }
+                    numbers.push(VarVal[index]);
                 }
 
                 else if (token.length() == 1 && IsOper(token[0]))

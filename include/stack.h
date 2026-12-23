@@ -71,7 +71,7 @@ public:
 	{
 		if (IsEmpty()) 
 		{
-			throw out_of_range("Стек пуст");
+			throw out_of_range("Stack is empty");
 		}
 		--top;
 	}
@@ -80,7 +80,7 @@ public:
 	{
 		if (IsEmpty())
 		{
-			throw out_of_range("Стек пуст");
+			throw out_of_range("Stack is empty");
 		}
 		return data[top];
 	}
