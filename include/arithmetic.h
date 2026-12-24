@@ -10,6 +10,7 @@ private:
 	std::string insert; //то что вводят изначально
 	std::vector<std::string> postfix;
 	std::vector<std::string> tokens;
+    std::vector<int> tokenPositions;
     Tstack<double> calculationStack;
 public:
 	TPostfix(std::string expr) {
@@ -18,40 +19,60 @@ public:
     TPostfix() {
         insert = "";
     }
-    void Split() { //разбивает на токены
-        std::string token = "";
-        for (int i = 0; i < insert.length(); i++) {
-            char c = insert[i];
-            if (c == ' ') { //обработка пробелов
-                if (token != "") {
-                    tokens.push_back(token);
-                    token = "";
-                }
-            }
-            else if (c == '-' && IsUnaryMinus(i)) { //првоерка -
-                if (token != "") {
-                    tokens.push_back(token);
-                    token = "";
-                }
-
-                tokens.push_back("~"); //унарный минус будет ~
-            }
-            else if (c == '+' || c == '-' || c == '*' || //обработка операций+скобки
-                c == '/' || c == '(' || c == ')') {
-                if (token != "") {
-                    tokens.push_back(token);
-                    token = "";
-                }
-                tokens.push_back(std::string(1, c));
-            }
-            else {
-                token += c; //остальные символы
-            }
-        }
-        if (token != "") {
-            tokens.push_back(token); //сохраняет последний элемент
-        }
+    void AddToken(std::string value, int position) {
+        tokens.push_back(value);
+        tokenPositions.push_back(position);
     }
+    bool IsUnaryMinus(int i) {
+        if (insert[i] != '-') {
+            return false;
+        }
+        if (i == 0) {
+            return true;
+        }
+        char prev = insert[i - 1]; //проверяет - на унарность перед скобкой/операцией
+        return prev == '(' || prev == '+' || prev == '-' ||
+            prev == '*' || prev == '/';
+    }
+    void Split() { //разбивает на токены
+        tokens.clear();
+        tokenPositions.clear();
+        int i = 0;
+        while (i < insert.length()) {
+            char c = insert[i];
+            // обработка пробелов
+            if (std::isspace((unsigned char)c)) {
+                i++;
+            }
+            // числа и переменные
+            else if (std::isalnum((unsigned char)c) ||
+                c == '_' || c == '.') {
+                int start = i;
+                std::string token = "";
+                while (i < insert.length() && (std::isalnum((unsigned char)insert[i]) || insert[i] == '_' || insert[i] == '.')) {
+                    token += insert[i];
+                    i++;
+                }
+                AddToken(token, start + 1); // унарный минус
+            }
+            else if (c == '-' && IsUnaryMinus(i)) {
+                AddToken("~", i + 1);
+                i++;
+            }
+            // операции и скобки
+            else if (c == '+' || c == '-' ||
+                c == '*' || c == '/' ||
+                c == '(' || c == ')') {
+                AddToken(std::string(1, c), i + 1);
+                i++;
+            }
+            // Недопустимый символ
+            else {
+                AddToken(std::string(1, c), i + 1);
+                i++;
+            }
+            }
+        }
     bool IsNumber(std::string token) { //не обрабатывает -
         if (token == "") {
             return false;
@@ -69,83 +90,111 @@ public:
                 return false;
             }
         }
-
         return numb > 0 && dots <= 1;
     }
-
-bool IsUnaryMinus(int i) {
-    if (insert[i] != '-') {
-        return false;
-    }
-    if (i == 0) {
-        return true;
-    }
-    char prev = insert[i - 1]; //проверяет - на унарность перед скобкой/операцией
-    return prev == '(' || prev == '+' || prev == '-' ||
-        prev == '*' || prev == '/';
-}
-void CheckSyntax() { //проверяет на допустимость элементов
-    if (tokens.empty()) {
-        throw std::runtime_error("Error");
-    }
-    bool expectOperand = true; //при true ожидает число/скобку, false-оператор/закр.скобку
-    int skobki = 0;
-    for (int i = 0; i < tokens.size(); i++) {
-        std::string item = tokens[i];
-        if (item == "~") {
-            if (!expectOperand) {
-                throw std::runtime_error("wrong unary minus");
+    bool IsVariable(std::string token) {
+        if (token.empty()) {
+            return false;
+        }
+        if (!std::isalpha((unsigned char)token[0]) &&
+            token[0] != '_') {
+            return false;
+        }
+        for (int i = 1; i < token.length(); i++) {
+            if (!std::isalnum((unsigned char)token[i]) &&
+                token[i] != '_') {
+                return false;
             }
         }
-            else if (item == "(") {
-                if (!expectOperand) {
-                    throw std::runtime_error("miss operator before '('");
-                }
-                skobki++;
-            }
-            else if (item == ")") {
-                if (expectOperand) {
-                    throw std::runtime_error("miss operand before ')'");
-                }
-                if (skobki == 0) {
-                    throw std::runtime_error("Extra ')'");
-                }
-                skobki--;
-                expectOperand = false;
-            }
-            else if (item == "+" || item == "-" ||
-                item == "*" || item == "/") {
-                if (expectOperand) {
-                    throw std::runtime_error("operator without left operand!");
-                }
-                expectOperand = true;
-            }
-            else {
-                if (!IsNumber(item)) {
-                    throw std::runtime_error("wrong number or token");
-                }
-
-                if (!expectOperand) {
-                    throw std::runtime_error("miss operator");
-                }
-
-                expectOperand = false;
-            }
+        return true;
     }
-            if (expectOperand) {
-                throw std::runtime_error("expression ends with operator");
+    void CheckSyntax() { //проверяет на допустимость элементов
+            if (tokens.empty()) {
+                throw std::runtime_error(
+                    "empty expression. Position: 1");
             }
+            bool expectOperand = true;
+            Tstack<int> brackets;
 
-            if (skobki != 0) {
-                throw std::runtime_error("Unclosed '('");
+            for (int i = 0; i < tokens.size(); i++) {
+                std::string item = tokens[i];
+                int position = tokenPositions[i];
+
+                // унарный минус
+                if (item == "~") {
+                    if (!expectOperand) {
+                        throw std::runtime_error(
+                            "wrong unary minus. Position: " +
+                            std::to_string(position));
+                    }
+                }
+                // открывающая скобка
+                else if (item == "(") {
+                    if (!expectOperand) {
+                        throw std::runtime_error(
+                            "missing operator before '('. Position: " +
+                            std::to_string(position));
+                    }
+                    brackets.Push(position);
+                }
+                // закрывающая скобка
+                else if (item == ")") {
+                    if (brackets.IsEmpty()) {
+                        throw std::runtime_error(
+                            "extra ')'. Position: " +
+                            std::to_string(position));
+                    }
+                    if (expectOperand) {
+                        throw std::runtime_error(
+                            "missing operand before ')'. Position: " +
+                            std::to_string(position));
+                    }
+                    brackets.Pop();
+                    expectOperand = false;
+                }
+                // бинарные операции
+                else if (item == "+" || item == "-" ||
+                    item == "*" || item == "/") {
+
+                    if (expectOperand) {
+                        throw std::runtime_error(
+                            "operator without left operand. Position: " +
+                            std::to_string(position));
+                    }
+                    expectOperand = true;
+                }
+                // число или переменная
+                else {
+                    if (!IsNumber(item) && !IsVariable(item)) {
+                        throw std::runtime_error(
+                            "invalid token. Position: " +
+                            std::to_string(position));
+                    }
+                    if (!expectOperand) {
+                        throw std::runtime_error(
+                            "missing operator. Position: " +
+                            std::to_string(position));
+                    }
+                    expectOperand = false;
+                }
             }
-}
- 
+            // проверка незакрытых скобок
+            if (!brackets.IsEmpty()) {
+                throw std::runtime_error(
+                    "unclosed '('. Position: " +
+                    std::to_string(brackets.Top()));
+            }
+            // проверка конца выражения
+            if (expectOperand) {
+                throw std::runtime_error(
+                    "missing operand. Position: " +
+                    std::to_string(insert.length() + 1));
+            }
+        }
      int Priority(std::string op) { //приоритет операций
         if (op == "+" || op == "-") return 1;
         if (op == "*" || op == "/") return 2;
         if (op == "~") return 3;
-
         return 0;
     }
     void Translate() {
@@ -153,7 +202,7 @@ void CheckSyntax() { //проверяет на допустимость элементов
         postfix.clear();
         for (int i = 0; i < tokens.size(); i++) {
             std::string item = tokens[i];
-            if (IsNumber(item)) {
+            if ((IsNumber(item)) || IsVariable(item)) {
                 postfix.push_back(item);
             }
             else if (item == "(" || item == "~") {
@@ -185,6 +234,8 @@ void CheckSyntax() { //проверяет на допустимость элементов
     }
     double CalculatePostfix() {
         calculationStack.Clear();
+        std::vector<std::string> variableNames;
+        std::vector<double> variableValues;
     for (int i = 0; i < postfix.size(); i++) {
         std::string item = postfix[i];
         if (item == "~") {
@@ -194,7 +245,7 @@ void CheckSyntax() { //проверяет на допустимость элементов
         else if (item == "+" || item == "-" ||
             item == "*" || item == "/") {
             double right = calculationStack.Pop();
-            double left = calculationStack.Pop();
+            double left = calculationStack.Pop();   
             if (item == "+") {
                 calculationStack.Push(left + right);
             }
@@ -211,14 +262,43 @@ void CheckSyntax() { //проверяет на допустимость элементов
                 calculationStack.Push(left / right);
             }
         }
-        else {
+        else if (IsNumber(item)) {
             calculationStack.Push(std::stod(item));
+        }
+        // переменная
+        else {
+            int index = -1;
+            // ищем переменную среди уже введённых
+            for (int j = 0; j < variableNames.size(); j++) {
+                if (variableNames[j] == item) {
+                    index = j;
+                    break;
+                }
+            }
+            // если переменная ещё не вводилась
+            if (index == -1) {
+                double value;
+                std::cout << "Enter " << item << ": ";
+                if (!(std::cin >> value)) {
+                    std::cin.clear();
+                    std::cin.ignore(
+                        std::numeric_limits<std::streamsize>::max(),'\n');
+                    throw std::runtime_error(
+                        "incorrect variable value!");
+                }
+                variableNames.push_back(item);
+                variableValues.push_back(value);
+                index = variableNames.size() - 1;
+                std::cin.ignore(
+                    std::numeric_limits<std::streamsize>::max(),'\n');
+            }
+            calculationStack.Push(variableValues[index]);
         }
     }
     if (calculationStack.GetSize() != 1) {
-        throw std::runtime_error("wrong postfix expression");
+        throw std::runtime_error(
+            "wrong postfix expression!");
     }
-
     return calculationStack.Pop();
     }
         double Calculate() {
