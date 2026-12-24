@@ -23,8 +23,8 @@ int main()
         catch (const std::invalid_argument&) {
             std::cout << "wrong number!" << std::endl;
         }
-        catch (const std::runtime_error&) {
-            std::cout << "expression error!" << std::endl;
+        catch (const std::runtime_error& error) {
+            std::cout << "expression error: " << error.what() << std::endl;
         }
     }
 
