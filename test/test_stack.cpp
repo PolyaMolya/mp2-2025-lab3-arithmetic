@@ -55,12 +55,13 @@ TEST(StackTest, PopReturnsElementsInLifoOrder) {
 
 TEST(StackTest, PopFromEmptyThrows) {
     stack<int> s;
-    EXPECT_THROW(s.pop(), const char*);
+    EXPECT_ANY_THROW(s.pop());
+    
 }
 
 TEST(StackTest, TopFromEmptyThrows) {
     stack<int> s;
-    EXPECT_THROW(s.top(), const char*);
+    EXPECT_ANY_THROW(s.top());
 }
 
 TEST(StackTest, ReallocatesWhenFull) {

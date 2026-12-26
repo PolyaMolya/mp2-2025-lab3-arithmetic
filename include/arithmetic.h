@@ -25,9 +25,14 @@ private:
     }
     double stringtod(std::string s) {
         double ans = 0;
+        double ml = 1;
         double leftp = 0;
         double rightp = 0;
         int i = 0;
+        if (s.size() > 1 && s[0] == '-') {
+            i++;
+            ml = -1.0;
+        }
         while (i < s.size() &&s[i] != '.') {
             if (!is_digit(s[i])) {
                 throw std::runtime_error("not a number");
@@ -48,7 +53,7 @@ private:
         else {
             ans = leftp;
         }
-        return ans;
+        return ans * ml;
 
     }
     bool is_digit(char k) const {
